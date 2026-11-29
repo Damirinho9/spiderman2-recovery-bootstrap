@@ -1,8 +1,8 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 set "PRIVATE_REPO=Damirinho9/spiderman2-recovery"
-set "PRIVATE_REF=368e4bff635ae7a334ecb0d544ca37b360ba0903"
-set "AUTO_BLOB=32c69cb4ea03c6265baaecf280f285b3b8691656"
+set "PRIVATE_REF=20e44762d190fb0074fde0b065e891e664385f4d"
+set "AUTO_BLOB=ddc928065fef2820316bb2b204d6184cb640998c"
 set "GH_URL=https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_windows_amd64.zip"
 set "GH_SHA256=d406f442ca0baa3d3e9c695e9cded1aa48e67dad3294b8947e5ab84f980b4844"
 
@@ -72,7 +72,7 @@ if errorlevel 1 (
   echo Credentials remain only under X:\gh-config in RAM.
   echo ============================================================
   echo.
-  "%GH_EXE%" auth login --hostname github.com --git-protocol https --web --scopes repo
+  "%GH_EXE%" auth login --hostname github.com --git-protocol https --web --scopes repo --insecure-storage --skip-ssh-key <nul
   if errorlevel 1 call :fail 35 GITHUB_DEVICE_AUTH_FAILED
 )
 "%GH_EXE%" auth status -h github.com >nul 2>&1
@@ -89,6 +89,7 @@ if not exist "%RAMROOT%\auto-recovery.cmd" call :fail 39 PRIVATE_ENTRYPOINT_MISS
 
 echo PRIVATE_ENTRYPOINT=PINNED_AND_DOWNLOADED
 echo HANDOFF=STARTING_AUTO_RECOVERY
+set "RECOVERY_REF=%PRIVATE_REF%"
 call "%RAMROOT%\auto-recovery.cmd"
 set "RC=%errorlevel%"
 if not "%RC%"=="0" (
