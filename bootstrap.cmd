@@ -1,8 +1,8 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
 set "PRIVATE_REPO=Damirinho9/spiderman2-recovery"
-set "PRIVATE_REF=20e44762d190fb0074fde0b065e891e664385f4d"
-set "AUTO_BLOB=ddc928065fef2820316bb2b204d6184cb640998c"
+set "PRIVATE_REF=6d4d6b6a6fe8d2a3582f279e8413e580d168de1a"
+set "AUTO_BLOB=7527ec7afe771fa5931e4cf093a9e3ad9d61d0d6"
 set "GH_URL=https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_windows_amd64.zip"
 set "GH_SHA256=d406f442ca0baa3d3e9c695e9cded1aa48e67dad3294b8947e5ab84f980b4844"
 
@@ -72,7 +72,7 @@ if errorlevel 1 (
   echo Credentials remain only under X:\gh-config in RAM.
   echo ============================================================
   echo.
-  "%GH_EXE%" auth login --hostname github.com --git-protocol https --web --scopes repo --insecure-storage --skip-ssh-key <nul
+  echo.| "%GH_EXE%" auth login --hostname github.com --git-protocol https --web --scopes repo --insecure-storage --skip-ssh-key
   if errorlevel 1 call :fail 35 GITHUB_DEVICE_AUTH_FAILED
 )
 "%GH_EXE%" auth status -h github.com >nul 2>&1
