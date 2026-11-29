@@ -1,5 +1,11 @@
 @echo off
 setlocal EnableExtensions EnableDelayedExpansion
+set "PRIVATE_REPO=Damirinho9/spiderman2-recovery"
+set "PRIVATE_REF=368e4bff635ae7a334ecb0d544ca37b360ba0903"
+set "AUTO_BLOB=32c69cb4ea03c6265baaecf280f285b3b8691656"
+set "GH_URL=https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_windows_amd64.zip"
+set "GH_SHA256=d406f442ca0baa3d3e9c695e9cded1aa48e67dad3294b8947e5ab84f980b4844"
+
 if /I "%~1"=="--self-test" goto selftest
 
 if /I not "%SystemDrive%"=="X:" (
@@ -12,12 +18,6 @@ set "RAMROOT=X:\sm2bootstrap"
 set "GHROOT=%RAMROOT%\gh"
 set "GHZIP=%RAMROOT%\gh.zip"
 set "GH_CONFIG_DIR=X:\gh-config"
-set "PRIVATE_REPO=Damirinho9/spiderman2-recovery"
-set "PRIVATE_REF=368e4bff635ae7a334ecb0d544ca37b360ba0903"
-set "AUTO_BLOB=32c69cb4ea03c6265baaecf280f285b3b8691656"
-set "GH_URL=https://github.com/cli/cli/releases/download/v2.106.0/gh_2.106.0_windows_amd64.zip"
-set "GH_SHA256=d406f442ca0baa3d3e9c695e9cded1aa48e67dad3294b8947e5ab84f980b4844"
-
 md "%RAMROOT%" 2>nul
 md "%GHROOT%" 2>nul
 
@@ -130,16 +130,20 @@ drvload X:\drivers\rt640x64.inf >nul 2>&1
 exit /b %errorlevel%
 
 :fail
+echo.
 echo BOOTSTRAP=FAIL
 echo STOP_CODE=%~1
 echo STOP_REASON=%~2
 echo No recovery scan was started.
-exit /b %~1
+echo This is a hard STOP. No further bootstrap commands will run.
+pause
+exit %~1
 
 :selftest
 echo BOOTSTRAP_SELF_TEST=PASS
 echo PRIVATE_REPO=%PRIVATE_REPO%
-echo PRIVATE_REF=368e4bff635ae7a334ecb0d544ca37b360ba0903
+echo PRIVATE_REF=%PRIVATE_REF%
+echo AUTO_BLOB=%AUTO_BLOB%
 echo GH_VERSION=2.106.0
 echo GUARDS=WINRE_X_RAM_ONLY_PUBLIC_BOOTSTRAP_PINNED_PRIVATE_ENTRYPOINT_NO_TOKEN_ON_SOURCE
 exit /b 0
