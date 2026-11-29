@@ -20,7 +20,7 @@ jobs:
           if ($text -match 'ghp_[A-Za-z0-9]+' -or $text -match 'github_pat_[A-Za-z0-9_]+') { throw 'Potential GitHub token embedded' }
           if ($text -match '--clobber') { throw 'Forbidden --clobber detected' }
           if ($text -match '(?i)(^|[^A-Z])C:\\') { throw 'Potential hard-coded C:\\ write path detected' }
-          foreach ($required in @('--insecure-storage','--skip-ssh-key','<nul','set "RECOVERY_REF=%PRIVATE_REF%"','PRIVATE_ENTRYPOINT=PINNED_AND_DOWNLOADED')) {
+          foreach ($required in @('--insecure-storage','--skip-ssh-key','echo.|','set "RECOVERY_REF=%PRIVATE_REF%"','PRIVATE_ENTRYPOINT=PINNED_AND_DOWNLOADED')) {
             if (-not $text.Contains($required)) { throw "Missing bootstrap safety guard: $required" }
           }
           if ($text.Contains('?ref=main')) { throw 'Unpinned private entrypoint reference detected' }
