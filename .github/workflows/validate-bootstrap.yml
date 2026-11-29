@@ -31,7 +31,7 @@ jobs:
           $raw = Join-Path $env:RUNNER_TEMP 'bootstrap-raw.cmd'
           curl.exe -fsSL --retry 3 'https://raw.githubusercontent.com/Damirinho9/spiderman2-recovery-bootstrap/main/bootstrap.cmd' -o $raw
           if ($LASTEXITCODE -ne 0) { throw 'Public raw URL unavailable' }
-          $expected = (Get-FileHash bootstrap.cmd -Algorithm SHA256).Hash
-          $actual = (Get-FileHash $raw -Algorithm SHA256).Hash
-          if ($actual -ne $expected) { throw "Raw bootstrap mismatch: $actual != $expected" }
+          $expected = (Get-Content bootstrap.cmd -Raw).Replace("`r`n","`n")
+          $actual = (Get-Content $raw -Raw).Replace("`r`n","`n")
+          if ($actual -cne $expected) { throw 'Raw bootstrap content mismatch after line-ending normalization' }
           Write-Host 'PUBLIC_RAW_URL=PASS'
