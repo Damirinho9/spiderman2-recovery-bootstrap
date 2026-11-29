@@ -29,9 +29,12 @@ jobs:
         shell: powershell
         run: |
           $raw = Join-Path $env:RUNNER_TEMP 'bootstrap-raw.cmd'
-          curl.exe -fsSL --retry 3 'https://raw.githubusercontent.com/Damirinho9/spiderman2-recovery-bootstrap/main/bootstrap.cmd' -o $raw
+          curl.exe -fsSL --retry 3 'https://raw.githubusercontent.com/Damirinho9/spiderman2-recovery-bootstrap/53d6cc0f4a671d1a031257a39bbc440a048492dc/bootstrap.cmd' -o $raw
           if ($LASTEXITCODE -ne 0) { throw 'Public raw URL unavailable' }
           $expected = (Get-Content bootstrap.cmd -Raw).Replace("`r`n","`n")
           $actual = (Get-Content $raw -Raw).Replace("`r`n","`n")
           if ($actual -cne $expected) { throw 'Raw bootstrap content mismatch after line-ending normalization' }
+          $entry = Get-Content ENTRYPOINT.md -Raw
+          if ($entry.Contains('/main/bootstrap.cmd')) { throw 'ENTRYPOINT still uses mutable main branch' }
+          if (-not $entry.Contains('53d6cc0f4a671d1a031257a39bbc440a048492dc/bootstrap.cmd')) { throw 'ENTRYPOINT pinned bootstrap ref mismatch' }
           Write-Host 'PUBLIC_RAW_URL=PASS'
