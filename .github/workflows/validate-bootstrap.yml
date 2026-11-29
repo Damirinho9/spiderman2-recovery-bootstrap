@@ -20,4 +20,18 @@ jobs:
           if ($text -match 'ghp_[A-Za-z0-9]+' -or $text -match 'github_pat_[A-Za-z0-9_]+') { throw 'Potential GitHub token embedded' }
           if ($text -match '--clobber') { throw 'Forbidden --clobber detected' }
           if ($text -match '(?i)(^|[^A-Z])C:\\') { throw 'Potential hard-coded C:\\ write path detected' }
+          foreach ($required in @('--insecure-storage','--skip-ssh-key','<nul','set "RECOVERY_REF=%PRIVATE_REF%"','PRIVATE_ENTRYPOINT=PINNED_AND_DOWNLOADED')) {
+            if (-not $text.Contains($required)) { throw "Missing bootstrap safety guard: $required" }
+          }
+          if ($text.Contains('?ref=main')) { throw 'Unpinned private entrypoint reference detected' }
           Write-Host 'STATIC_GUARDS=PASS'
+      - name: Verify public raw entrypoint
+        shell: powershell
+        run: |
+          $raw = Join-Path $env:RUNNER_TEMP 'bootstrap-raw.cmd'
+          curl.exe -fsSL --retry 3 'https://raw.githubusercontent.com/Damirinho9/spiderman2-recovery-bootstrap/main/bootstrap.cmd' -o $raw
+          if ($LASTEXITCODE -ne 0) { throw 'Public raw URL unavailable' }
+          $expected = (Get-FileHash bootstrap.cmd -Algorithm SHA256).Hash
+          $actual = (Get-FileHash $raw -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw "Raw bootstrap mismatch: $actual != $expected" }
+          Write-Host 'PUBLIC_RAW_URL=PASS'
